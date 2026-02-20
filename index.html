@@ -1,201 +1,260 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<title>NanoForge Calculator</title>
+<meta charset="UTF-8">
+<title>Nano Forge Tools</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #0f172a, #020617);
-  color: #e5e7eb;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
+*{box-sizing:border-box}
+body{
+  font-family:Arial;
+  margin:0;
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:#e5e7eb;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
 }
 
-.container {
-  background: rgba(30,30,30,0.9);
-  backdrop-filter: blur(10px);
-  padding: 25px;
-  border-radius: 16px;
-  width: 380px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+.container{
+  width:420px;
+  background:#020617;
+  border-radius:16px;
+  padding:25px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);
 }
 
-h1 {
-  text-align: center;
-  color: #4ade80;
-  margin-bottom: 5px;
+h1{
+  text-align:center;
+  color:#4ade80;
+  margin-top:0;
 }
 
-.subtitle {
-  text-align: center;
-  font-size: 13px;
-  color: #9ca3af;
-  margin-bottom: 20px;
+.page{display:none;}
+.active{display:block;}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
 }
 
-label {
-  font-size: 14px;
+.btn-main{background:#4ade80;}
+.btn-main:hover{background:#22c55e;}
+
+.btn-blue{background:#60a5fa;}
+.btn-blue:hover{background:#3b82f6;}
+
+.btn-back{background:#374151;}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border:none;
+  border-radius:8px;
+  background:#111827;
+  color:white;
 }
 
-input {
-  width: 100%;
-  padding: 10px;
-  margin-top: 6px;
-  border-radius: 8px;
-  border: none;
-  background: #020617;
-  color: #fff;
-  font-size: 16px;
+.result{
+  margin-top:15px;
+  background:#000;
+  padding:12px;
+  border-radius:10px;
 }
 
-.buttons {
-  display: grid;
-  gap: 10px;
-  margin-top: 15px;
+.stat{
+  display:flex;
+  justify-content:space-between;
+  margin:4px 0;
 }
 
-button {
-  padding: 12px;
-  border: none;
-  border-radius: 10px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.btn1 { background: #4ade80; }
-.btn1:hover { background: #22c55e; transform: scale(1.02); }
-
-.btn2 { background: #60a5fa; }
-.btn2:hover { background: #3b82f6; transform: scale(1.02); }
-
-.result {
-  margin-top: 20px;
-  background: #020617;
-  padding: 15px;
-  border-radius: 12px;
-  display: none;
-}
-
-.stat {
-  display: flex;
-  justify-content: space-between;
-  margin: 6px 0;
-  font-size: 15px;
-}
-
-.note {
-  margin-top: 12px;
-  font-size: 12px;
-  color: #9ca3af;
-  text-align: center;
-}
+.profit{color:#4ade80;}
+.loss{color:#f87171;}
 </style>
 </head>
-
 <body>
 
 <div class="container">
-  <h1>Star Tool Nanoforge</h1>
-  <div class="subtitle">Star Tool Nanoforge Calculator</div>
 
-  <label>Jumlah Star Tools</label>
-  <input type="number" id="tools" value="1000" min="0">
+<!-- HOME -->
+<div id="home" class="page active">
+  <h1>Nano Forge</h1>
+  <button class="btn-main" onclick="showPage('nano')">Nano Calculator</button>
+  <button class="btn-blue" onclick="showPage('profit')">Profit Calculator</button>
+</div>
 
-  <div class="buttons">
-    <button class="btn1" onclick="hitungHabis()">Nano Sampai Habis</button>
-    <button class="btn2" onclick="hitungSekali()">Nano </button>
-  </div>
+<!-- NANO PAGE -->
+<div id="nano" class="page">
+  <h1>Nano Calc</h1>
 
-  <div class="result" id="hasil"></div>
+  <label>Jumlah Tools</label>
+  <input type="number" id="nano_tools" value="1000">
 
-  <div class="note">
-    20 tools → 1 Drone + 1 Tele + 9 Star Tools kembali
-  </div>
+  <button class="btn-main" onclick="nanoSekali()">Nano Sekali</button>
+  <button class="btn-blue" onclick="nanoHabis()">Nano Sampai Habis</button>
+
+  <div class="result" id="nano_hasil"></div>
+
+  <button class="btn-back" onclick="showPage('home')">Kembali</button>
+</div>
+
+<!-- PROFIT PAGE -->
+<div id="profit" class="page">
+  <h1>Profit Simple</h1>
+
+  <label>Jumlah Tools</label>
+  <input type="number" id="p_tools" value="1000">
+
+  <label>Rate (Tools per 1 WL)</label>
+  <input type="number" id="p_rate" value="3">
+
+  <label>Harga Drone (WL)</label>
+  <input type="number" id="p_drone" value="1.2" step="0.01">
+
+  <label>Harga Tele (WL)</label>
+  <input type="number" id="p_tele" value="1.1" step="0.01">
+
+  <button class="btn-main" onclick="profitSekali()">Nano Sekali</button>
+  <button class="btn-blue" onclick="profitHabis()">Nano Sampai Habis</button>
+
+  <div class="result" id="profit_hasil"></div>
+
+  <button class="btn-back" onclick="showPage('home')">Kembali</button>
+</div>
+
 </div>
 
 <script>
-function formatAngka(x) {
-  return x.toLocaleString("id-ID");
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
 }
 
-// Opsi 1
-function hitungHabis() {
-  let tools = Number(document.getElementById('tools').value);
-  let drone = 0;
-  let tele = 0;
+function format(x){
+  return Number(x).toLocaleString("id-ID",{maximumFractionDigits:2});
+}
 
-  if (isNaN(tools) || tools < 20) {
-    tampilError("Jumlah tools minimal 20");
-    return;
+/* =====================
+   NANO CALCULATOR
+===================== */
+
+function nanoSekali(){
+  let tools = Number(nano_tools.value);
+  let nano = Math.floor(tools/20);
+  let sisa = tools%20;
+  let kembali = nano*9;
+  let totalSisa = sisa+kembali;
+
+  tampilNano(nano,nano,totalSisa);
+}
+
+function nanoHabis(){
+  let tools = Number(nano_tools.value);
+  let drone=0,tele=0;
+
+  while(tools>=20){
+    let nano=Math.floor(tools/20);
+    let sisa=tools%20;
+    drone+=nano;
+    tele+=nano;
+    tools=sisa+(nano*9);
   }
 
-  while (tools >= 20) {
-    const nano = Math.floor(tools / 20);
-    const sisa = tools % 20;
+  tampilNano(drone,tele,tools);
+}
 
-    drone += nano;
-    tele += nano;
+function tampilNano(drone,tele,sisa){
+  nano_hasil.innerHTML=`
+  <div class="stat"><span>Drone</span><b>${format(drone)}</b></div>
+  <div class="stat"><span>Tele</span><b>${format(tele)}</b></div>
+  <div class="stat"><span>Sisa Tools</span><b>${format(sisa)}</b></div>
+  `;
+}
 
-    const toolsLain = nano * 9;
-    tools = sisa + toolsLain;
+/* =====================
+   PROFIT SIMPLE
+===================== */
+
+function ambilProfitInput(){
+  return {
+    tools:Number(p_tools.value),
+    rate:Number(p_rate.value),
+    dronePrice:Number(p_drone.value),
+    telePrice:Number(p_tele.value)
+  };
+}
+
+function hitungProfitSimple(drone,tele,sisa,data){
+  let modal = data.tools / data.rate;
+
+  let nilaiDrone = drone * data.dronePrice;
+  let nilaiTele = tele * data.telePrice;
+  let nilaiSisa = sisa / data.rate;
+
+  let total = nilaiDrone + nilaiTele + nilaiSisa;
+  let profit = total - modal;
+  let roi = (profit/modal)*100;
+
+  let cls = profit>=0 ? "profit" : "loss";
+  let status = profit>=0 ? "PROFIT" : "RUGI";
+
+  profit_hasil.innerHTML=`
+  <b>Hasil Item</b>
+  <div class="stat"><span>Drone</span><b>${format(drone)} = ${format(nilaiDrone)} WL</b></div>
+  <div class="stat"><span>Tele</span><b>${format(tele)} = ${format(nilaiTele)} WL</b></div>
+  <div class="stat"><span>Sisa Tools</span><b>${format(sisa)} = ${format(nilaiSisa)} WL</b></div>
+
+  <hr>
+
+  <b>Summary</b>
+  <div class="stat"><span>Modal</span><b>${format(modal)} WL</b></div>
+  <div class="stat"><span>Total Kembali</span><b>${format(total)} WL</b></div>
+
+  <hr>
+
+  <div class="stat ${cls}" style="font-size:18px">
+    <span>${status}</span>
+    <b>${format(profit)} WL</b>
+  </div>
+  <div class="stat ${cls}">
+    <span>ROI</span>
+    <b>${format(roi)}%</b>
+  </div>
+  `;
+}
+
+function profitSekali(){
+  let d = ambilProfitInput();
+  let nano = Math.floor(d.tools/20);
+  let sisaAwal = d.tools%20;
+  let kembali = nano*9;
+  let totalSisa = sisaAwal + kembali;
+
+  hitungProfitSimple(nano,nano,totalSisa,d);
+}
+
+function profitHabis(){
+  let d = ambilProfitInput();
+  let tools = d.tools;
+  let drone=0,tele=0;
+
+  while(tools>=20){
+    let nano=Math.floor(tools/20);
+    let sisa=tools%20;
+    drone+=nano;
+    tele+=nano;
+    tools=sisa+(nano*9);
   }
 
-  tampilHasil("Nano Sampai Habis", [
-    ["Tactical Drone", drone],
-    ["Teleporter Charger", tele],
-    ["Sisa Tools", tools]
-  ]);
-}
-
-// Opsi 2
-function hitungSekali() {
-  let tools = Number(document.getElementById('tools').value);
-
-  if (isNaN(tools) || tools < 20) {
-    tampilError("Jumlah tools minimal 20");
-    return;
-  }
-
-  const nano = Math.floor(tools / 20);
-  const sisaAwal = tools % 20;
-  const toolsLain = nano * 9;
-
-  tampilHasil("Nano Sekali", [
-    ["Tactical Drone", nano],
-    ["Teleporter Charger", nano],
-    ["Tools kembali", toolsLain],
-    ["Sisa awal", sisaAwal]
-  ]);
-}
-
-function tampilHasil(judul, data) {
-  const hasil = document.getElementById("hasil");
-  let html = `<b>${judul}</b><hr style="border-color:#111;">`;
-
-  data.forEach(item => {
-    html += `
-      <div class="stat">
-        <span>${item[0]}</span>
-        <b>${formatAngka(item[1])}</b>
-      </div>
-    `;
-  });
-
-  hasil.innerHTML = html;
-  hasil.style.display = "block";
-}
-
-function tampilError(pesan) {
-  const hasil = document.getElementById("hasil");
-  hasil.innerHTML = `<span style="color:#f87171">${pesan}</span>`;
-  hasil.style.display = "block";
+  hitungProfitSimple(drone,tele,tools,d);
 }
 </script>
 
