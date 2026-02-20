@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>NanoForge Calculator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f172a, #020617);
+  color: #e5e7eb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  background: rgba(30,30,30,0.9);
+  backdrop-filter: blur(10px);
+  padding: 25px;
+  border-radius: 16px;
+  width: 380px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+h1 {
+  text-align: center;
+  color: #4ade80;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #9ca3af;
+  margin-bottom: 20px;
+}
+
+label {
+  font-size: 14px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: none;
+  background: #020617;
+  color: #fff;
+  font-size: 16px;
+}
+
+.buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+button {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn1 { background: #4ade80; }
+.btn1:hover { background: #22c55e; transform: scale(1.02); }
+
+.btn2 { background: #60a5fa; }
+.btn2:hover { background: #3b82f6; transform: scale(1.02); }
+
+.result {
+  margin-top: 20px;
+  background: #020617;
+  padding: 15px;
+  border-radius: 12px;
+  display: none;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0;
+  font-size: 15px;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #9ca3af;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Star Tool Nanoforge</h1>
+  <div class="subtitle">Star Tool Nanoforge Calculator</div>
+
+  <label>Jumlah Star Tools</label>
+  <input type="number" id="tools" value="1000" min="0">
+
+  <div class="buttons">
+    <button class="btn1" onclick="hitungHabis()">Nano Sampai Habis</button>
+    <button class="btn2" onclick="hitungSekali()">Nano </button>
+  </div>
+
+  <div class="result" id="hasil"></div>
+
+  <div class="note">
+    20 tools → 1 Drone + 1 Tele + 9 Star Tools kembali
+  </div>
+</div>
+
+<script>
+function formatAngka(x) {
+  return x.toLocaleString("id-ID");
+}
+
+// Opsi 1
+function hitungHabis() {
+  let tools = Number(document.getElementById('tools').value);
+  let drone = 0;
+  let tele = 0;
+
+  if (isNaN(tools) || tools < 20) {
+    tampilError("Jumlah tools minimal 20");
+    return;
+  }
+
+  while (tools >= 20) {
+    const nano = Math.floor(tools / 20);
+    const sisa = tools % 20;
+
+    drone += nano;
+    tele += nano;
+
+    const toolsLain = nano * 9;
+    tools = sisa + toolsLain;
+  }
+
+  tampilHasil("Nano Sampai Habis", [
+    ["Tactical Drone", drone],
+    ["Teleporter Charger", tele],
+    ["Sisa Tools", tools]
+  ]);
+}
+
+// Opsi 2
+function hitungSekali() {
+  let tools = Number(document.getElementById('tools').value);
+
+  if (isNaN(tools) || tools < 20) {
+    tampilError("Jumlah tools minimal 20");
+    return;
+  }
+
+  const nano = Math.floor(tools / 20);
+  const sisaAwal = tools % 20;
+  const toolsLain = nano * 9;
+
+  tampilHasil("Nano Sekali", [
+    ["Tactical Drone", nano],
+    ["Teleporter Charger", nano],
+    ["Tools kembali", toolsLain],
+    ["Sisa awal", sisaAwal]
+  ]);
+}
+
+function tampilHasil(judul, data) {
+  const hasil = document.getElementById("hasil");
+  let html = `<b>${judul}</b><hr style="border-color:#111;">`;
+
+  data.forEach(item => {
+    html += `
+      <div class="stat">
+        <span>${item[0]}</span>
+        <b>${formatAngka(item[1])}</b>
+      </div>
+    `;
+  });
+
+  hasil.innerHTML = html;
+  hasil.style.display = "block";
+}
+
+function tampilError(pesan) {
+  const hasil = document.getElementById("hasil");
+  hasil.innerHTML = `<span style="color:#f87171">${pesan}</span>`;
+  hasil.style.display = "block";
+}
+</script>
+
+</body>
+</html>
