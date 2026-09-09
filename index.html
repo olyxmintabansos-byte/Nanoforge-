@@ -1,262 +1,318 @@
-<!DOCTYPE html>
-<html lang="id">
+﻿<!DOCTYPE html>
+<html lang="id" class="dark">
 <head>
-<meta charset="UTF-8">
-<title>Nano Forge Tools</title>
-
-<style>
-*{box-sizing:border-box}
-body{
-  font-family:Arial;
-  margin:0;
-  background:linear-gradient(135deg,#020617,#0f172a);
-  color:#e5e7eb;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  height:100vh;
-}
-
-.container{
-  width:420px;
-  background:#020617;
-  border-radius:16px;
-  padding:25px;
-  box-shadow:0 10px 30px rgba(0,0,0,0.6);
-}
-
-h1{
-  text-align:center;
-  color:#4ade80;
-  margin-top:0;
-}
-
-.page{display:none;}
-.active{display:block;}
-
-button{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border:none;
-  border-radius:10px;
-  font-weight:bold;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.btn-main{background:#4ade80;}
-.btn-main:hover{background:#22c55e;}
-
-.btn-blue{background:#60a5fa;}
-.btn-blue:hover{background:#3b82f6;}
-
-.btn-back{background:#374151;}
-
-input{
-  width:100%;
-  padding:10px;
-  margin-top:6px;
-  border:none;
-  border-radius:8px;
-  background:#111827;
-  color:white;
-}
-
-.result{
-  margin-top:15px;
-  background:#000;
-  padding:12px;
-  border-radius:10px;
-}
-
-.stat{
-  display:flex;
-  justify-content:space-between;
-  margin:4px 0;
-}
-
-.profit{color:#4ade80;}
-.loss{color:#f87171;}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nanoforge Pro — Growtopia Recycle & Profit Calculator by Olyx</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#38bdf8',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+    body { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'Space Mono', monospace; }
+  </style>
 </head>
-<body>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center selection:bg-sky-600 selection:text-white pb-12">
 
-<div class="container">
-
-<!-- HOME -->
-<div id="home" class="page active">
-  <h1>Nano Forge</h1>
-  <button class="btn-main" onclick="showPage('nano')">Nano Calculator</button>
-  <button class="btn-blue" onclick="showPage('profit')">Profit Calculator</button>
-</div>
-
-<!-- NANO PAGE -->
-<div id="nano" class="page">
-  <h1>Nano Calc</h1>
-
-  <label>Jumlah Tools</label>
-  <input type="number" id="nano_tools" value="1000">
-
-  <button class="btn-main" onclick="nanoSekali()">Nano Sekali</button>
-  <button class="btn-blue" onclick="nanoHabis()">Nano Sampai Habis</button>
-
-  <div class="result" id="nano_hasil"></div>
-
-  <button class="btn-back" onclick="showPage('home')">Kembali</button>
-</div>
-
-<!-- PROFIT PAGE -->
-<div id="profit" class="page">
-  <h1>Profit Simple</h1>
-
-  <label>Jumlah Tools</label>
-  <input type="number" id="p_tools" value="1000">
-
-  <label>Rate (Tools per 1 WL)</label>
-  <input type="number" id="p_rate" value="3">
-
-  <label>Harga Drone (WL)</label>
-  <input type="number" id="p_drone" value="1.2" step="0.01">
-
-  <label>Harga Tele (WL)</label>
-  <input type="number" id="p_tele" value="1.1" step="0.01">
-
-  <button class="btn-main" onclick="profitSekali()">Nano Sekali</button>
-  <button class="btn-blue" onclick="profitHabis()">Nano Sampai Habis</button>
-
-  <div class="result" id="profit_hasil"></div>
-
-  <button class="btn-back" onclick="showPage('home')">Kembali</button>
-</div>
-
-</div>
-
-<script>
-function showPage(id){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-
-function format(x){
-  return Number(x).toLocaleString("id-ID",{maximumFractionDigits:2});
-}
-
-/* =====================
-   NANO CALCULATOR
-===================== */
-
-function nanoSekali(){
-  let tools = Number(nano_tools.value);
-  let nano = Math.floor(tools/20);
-  let sisa = tools%20;
-  let kembali = nano*9;
-  let totalSisa = sisa+kembali;
-
-  tampilNano(nano,nano,totalSisa);
-}
-
-function nanoHabis(){
-  let tools = Number(nano_tools.value);
-  let drone=0,tele=0;
-
-  while(tools>=20){
-    let nano=Math.floor(tools/20);
-    let sisa=tools%20;
-    drone+=nano;
-    tele+=nano;
-    tools=sisa+(nano*9);
-  }
-
-  tampilNano(drone,tele,tools);
-}
-
-function tampilNano(drone,tele,sisa){
-  nano_hasil.innerHTML=`
-  <div class="stat"><span>Drone</span><b>${format(drone)}</b></div>
-  <div class="stat"><span>Tele</span><b>${format(tele)}</b></div>
-  <div class="stat"><span>Sisa Tools</span><b>${format(sisa)}</b></div>
-  `;
-}
-
-/* =====================
-   PROFIT SIMPLE
-===================== */
-
-function ambilProfitInput(){
-  return {
-    tools:Number(p_tools.value),
-    rate:Number(p_rate.value),
-    dronePrice:Number(p_drone.value),
-    telePrice:Number(p_tele.value)
-  };
-}
-
-function hitungProfitSimple(drone,tele,sisa,data){
-  let modal = data.tools / data.rate;
-
-  let nilaiDrone = drone * data.dronePrice;
-  let nilaiTele = tele * data.telePrice;
-  let nilaiSisa = sisa / data.rate;
-
-  let total = nilaiDrone + nilaiTele + nilaiSisa;
-  let profit = total - modal;
-  let roi = (profit/modal)*100;
-
-  let cls = profit>=0 ? "profit" : "loss";
-  let status = profit>=0 ? "PROFIT" : "RUGI";
-
-  profit_hasil.innerHTML=`
-  <b>Hasil Item</b>
-  <div class="stat"><span>Drone</span><b>${format(drone)} = ${format(nilaiDrone)} WL</b></div>
-  <div class="stat"><span>Tele</span><b>${format(tele)} = ${format(nilaiTele)} WL</b></div>
-  <div class="stat"><span>Sisa Tools</span><b>${format(sisa)} = ${format(nilaiSisa)} WL</b></div>
-
-  <hr>
-
-  <b>Summary</b>
-  <div class="stat"><span>Modal</span><b>${format(modal)} WL</b></div>
-  <div class="stat"><span>Total Kembali</span><b>${format(total)} WL</b></div>
-
-  <hr>
-
-  <div class="stat ${cls}" style="font-size:18px">
-    <span>${status}</span>
-    <b>${format(profit)} WL</b>
+  <!-- Glow Effect -->
+  <div class="fixed inset-0 pointer-events-none opacity-20">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-sky-600 rounded-full blur-[120px]"></div>
+    <div class="absolute top-1/2 -right-40 w-96 h-96 bg-blue-600 rounded-full blur-[120px]"></div>
   </div>
-  <div class="stat ${cls}">
-    <span>ROI</span>
-    <b>${format(roi)}%</b>
-  </div>
-  `;
-}
 
-function profitSekali(){
-  let d = ambilProfitInput();
-  let nano = Math.floor(d.tools/20);
-  let sisaAwal = d.tools%20;
-  let kembali = nano*9;
-  let totalSisa = sisaAwal + kembali;
+  <!-- Header -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-sky-500/25">
+          <i data-lucide="flame" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-sky-300 bg-clip-text text-transparent">Nanoforge Pro</span>
+          <span class="text-[10px] px-2 py-0.5 ml-1.5 font-medium rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">Growtopia by Olyx</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://github.com/olyxmintabansos-byte/Nanoforge-" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 flex items-center gap-1.5 transition-colors">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i> Repo
+        </a>
+      </div>
+    </div>
+  </header>
 
-  hitungProfitSimple(nano,nano,totalSisa,d);
-}
+  <!-- Main Container -->
+  <main class="w-full max-w-4xl px-4 py-8 relative z-10 flex flex-col gap-6">
 
-function profitHabis(){
-  let d = ambilProfitInput();
-  let tools = d.tools;
-  let drone=0,tele=0;
+    <!-- Title & Mode Tabs -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Kalkulator <span class="bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">Nanoforge GT</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Simulasi daur ulang 20 tools menjadi Tactical Drone & Teleporter Charge untuk Startopia.
+        </p>
+      </div>
 
-  while(tools>=20){
-    let nano=Math.floor(tools/20);
-    let sisa=tools%20;
-    drone+=nano;
-    tele+=nano;
-    tools=sisa+(nano*9);
-  }
+      <!-- Quick Switcher -->
+      <div class="flex p-1 bg-slate-900 border border-slate-800 rounded-xl text-xs font-semibold shrink-0">
+        <button id="tabProfit" class="px-4 py-2 rounded-lg bg-sky-600 text-white shadow-md transition-all flex items-center gap-1.5">
+          <i data-lucide="coins" class="w-3.5 h-3.5"></i> Analisis Profit
+        </button>
+        <button id="tabSimple" class="px-4 py-2 rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1.5">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Jumlah Item
+        </button>
+      </div>
+    </div>
 
-  hitungProfitSimple(drone,tele,tools,d);
-}
-</script>
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
+      <!-- Left: Settings Card -->
+      <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 backdrop-blur-md shadow-xl flex flex-col justify-between space-y-4">
+        
+        <div class="space-y-4">
+          <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+            <i data-lucide="sliders" class="w-4 h-4 text-sky-400"></i>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Parameter Tools & Harga</h2>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 block mb-1">Jumlah Tools:</label>
+            <input type="number" id="toolsInput" value="1000" min="20" class="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-white mono focus:outline-none focus:border-sky-500">
+          </div>
+
+          <div id="rateField">
+            <label class="text-[11px] font-semibold text-slate-400 block mb-1">Harga Beli Tools (Tools per 1 WL):</label>
+            <input type="number" id="rateInput" value="3" step="0.1" class="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-white mono focus:outline-none focus:border-sky-500">
+          </div>
+
+          <div id="priceFields" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400 block mb-1">Harga Drone (WL):</label>
+              <input type="number" id="dronePrice" value="1.2" step="0.05" class="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-white mono">
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400 block mb-1">Harga Tele (WL):</label>
+              <input type="number" id="telePrice" value="1.1" step="0.05" class="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-white mono">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-4 border-t border-slate-800/80">
+          <button onclick="calculateOnce()" class="py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i> 1x Siklus
+          </button>
+          <button onclick="calculateLoop()" class="py-3 bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-600/30 transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Loop Habis
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Right: Results Card -->
+      <div class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 backdrop-blur-md shadow-xl flex flex-col justify-between">
+        
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkle" class="w-4 h-4 text-sky-400"></i>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Hasil Konversi Nanoforge</h2>
+            </div>
+            <span id="cycleModeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">Loop Sampai Habis</span>
+          </div>
+
+          <!-- Top Stat Metrics -->
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+              <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Total Daur Ulang</span>
+              <span id="statCycles" class="text-lg font-bold text-white mono">0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+              <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Modal Awal</span>
+              <span id="statModal" class="text-lg font-bold text-slate-300 mono">0 WL</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+              <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Sisa Tools</span>
+              <span id="statLeftover" class="text-lg font-bold text-white mono">0</span>
+            </div>
+          </div>
+
+          <!-- Produced Items -->
+          <div class="space-y-2 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Item yang Dihasilkan:</span>
+            
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/50 border border-slate-800 text-xs">
+              <span class="text-slate-300 flex items-center gap-2 font-medium">🛸 Tactical Drone</span>
+              <span id="resDrone" class="font-bold text-sky-400 mono text-sm">0 = 0 WL</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/50 border border-slate-800 text-xs">
+              <span class="text-slate-300 flex items-center gap-2 font-medium">⚡ Teleporter Charge</span>
+              <span id="resTele" class="font-bold text-sky-400 mono text-sm">0 = 0 WL</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/50 border border-slate-800 text-xs">
+              <span class="text-slate-300 flex items-center gap-2 font-medium">📦 Nilai Sisa Tools</span>
+              <span id="resSisa" class="font-bold text-slate-400 mono text-sm">0 WL</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profit / ROI Banner -->
+        <div id="profitBanner" class="p-4 rounded-xl border border-sky-500/40 bg-sky-950/20 flex items-center justify-between">
+          <div>
+            <span id="profitStatusText" class="text-xs font-bold uppercase tracking-wider text-sky-400 block">PROFIT BERSIH</span>
+            <div id="profitWL" class="text-2xl font-extrabold text-white mono">+0 WL</div>
+            <span id="profitDL" class="text-[11px] text-slate-400 mono">(0 DL)</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Estimasi ROI</span>
+            <div id="roiPercent" class="text-xl font-bold text-sky-400 mono">+0%</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-800/80 py-6 text-center text-xs text-slate-500 w-full">
+    <p>© 2026 Olyx • Nanoforge Utilities Suite • All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    function fmt(n) {
+      return Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+
+    function getInputs() {
+      return {
+        tools: parseFloat(document.getElementById('toolsInput').value) || 0,
+        rate: parseFloat(document.getElementById('rateInput').value) || 1,
+        dronePrice: parseFloat(document.getElementById('dronePrice').value) || 0,
+        telePrice: parseFloat(document.getElementById('telePrice').value) || 0,
+      };
+    }
+
+    function renderOutput(drones, teles, leftover, data, modeName) {
+      document.getElementById('cycleModeBadge').textContent = modeName;
+      document.getElementById('statCycles').textContent = fmt(drones);
+      document.getElementById('statLeftover').textContent = fmt(leftover);
+
+      const modalWL = data.tools / data.rate;
+      document.getElementById('statModal').textContent = `${fmt(modalWL)} WL`;
+
+      const valDrone = drones * data.dronePrice;
+      const valTele = teles * data.telePrice;
+      const valSisa = leftover / data.rate;
+
+      document.getElementById('resDrone').textContent = `${fmt(drones)} pcs = ${fmt(valDrone)} WL`;
+      document.getElementById('resTele').textContent = `${fmt(teles)} pcs = ${fmt(valTele)} WL`;
+      document.getElementById('resSisa').textContent = `${fmt(valSisa)} WL`;
+
+      const totalRevenue = valDrone + valTele + valSisa;
+      const profit = totalRevenue - modalWL;
+      const roi = modalWL > 0 ? (profit / modalWL) * 100 : 0;
+      const dl = (profit / 100).toFixed(2);
+
+      const banner = document.getElementById('profitBanner');
+      const statusText = document.getElementById('profitStatusText');
+      const profitWLEl = document.getElementById('profitWL');
+      const profitDLEl = document.getElementById('profitDL');
+      const roiEl = document.getElementById('roiPercent');
+
+      if (profit >= 0) {
+        banner.className = 'p-4 rounded-xl border border-sky-500/40 bg-sky-950/20 flex items-center justify-between';
+        statusText.textContent = 'PROFIT BERSIH';
+        statusText.className = 'text-xs font-bold uppercase tracking-wider text-sky-400 block';
+        profitWLEl.textContent = `+${fmt(profit)} WL`;
+        profitWLEl.className = 'text-2xl font-extrabold text-sky-300 mono';
+        profitDLEl.textContent = `(setara ~ ${dl} Diamond Lock)`;
+        roiEl.textContent = `+${fmt(roi)}%`;
+        roiEl.className = 'text-xl font-bold text-sky-400 mono';
+      } else {
+        banner.className = 'p-4 rounded-xl border border-rose-500/40 bg-rose-950/20 flex items-center justify-between';
+        statusText.textContent = 'POTENSI RUGI';
+        statusText.className = 'text-xs font-bold uppercase tracking-wider text-rose-400 block';
+        profitWLEl.textContent = `${fmt(profit)} WL`;
+        profitWLEl.className = 'text-2xl font-extrabold text-rose-300 mono';
+        profitDLEl.textContent = `(kurang ${Math.abs(dl)} DL)`;
+        roiEl.textContent = `${fmt(roi)}%`;
+        roiEl.className = 'text-xl font-bold text-rose-400 mono';
+      }
+    }
+
+    function calculateOnce() {
+      const data = getInputs();
+      if (data.tools < 20) return alert('Jumlah tools minimal 20 untuk 1x siklus nanoforge!');
+      const nano = Math.floor(data.tools / 20);
+      const rem = data.tools % 20;
+      const returned = nano * 9;
+      renderOutput(nano, nano, rem + returned, data, '1x Siklus Nanoforge');
+    }
+
+    function calculateLoop() {
+      const data = getInputs();
+      let currentTools = data.tools;
+      let totalDrones = 0;
+      let totalTeles = 0;
+
+      while (currentTools >= 20) {
+        const nano = Math.floor(currentTools / 20);
+        const rem = currentTools % 20;
+        totalDrones += nano;
+        totalTeles += nano;
+        currentTools = rem + (nano * 9);
+      }
+
+      renderOutput(totalDrones, totalTeles, currentTools, data, 'Loop Sampai Habis');
+    }
+
+    // Toggle Tab view
+    const tabProfit = document.getElementById('tabProfit');
+    const tabSimple = document.getElementById('tabSimple');
+    const priceFields = document.getElementById('priceFields');
+    const rateField = document.getElementById('rateField');
+    const profitBanner = document.getElementById('profitBanner');
+
+    tabProfit.addEventListener('click', () => {
+      tabProfit.className = 'px-4 py-2 rounded-lg bg-sky-600 text-white shadow-md transition-all flex items-center gap-1.5';
+      tabSimple.className = 'px-4 py-2 rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1.5';
+      priceFields.classList.remove('hidden');
+      rateField.classList.remove('hidden');
+      profitBanner.classList.remove('hidden');
+      calculateLoop();
+    });
+
+    tabSimple.addEventListener('click', () => {
+      tabSimple.className = 'px-4 py-2 rounded-lg bg-sky-600 text-white shadow-md transition-all flex items-center gap-1.5';
+      tabProfit.className = 'px-4 py-2 rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-1.5';
+      priceFields.classList.add('hidden');
+      rateField.classList.add('hidden');
+      profitBanner.classList.add('hidden');
+      calculateLoop();
+    });
+
+    // Run Initial
+    calculateLoop();
+    if (window.lucide) lucide.createIcons();
+  </script>
 </body>
 </html>
